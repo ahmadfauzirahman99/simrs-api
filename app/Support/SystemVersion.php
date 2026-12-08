@@ -4,9 +4,9 @@ namespace App\Support;
 
 class SystemVersion
 {
-    public const CURRENT_VERSION = 'v3.2.0';
-    public const RELEASE_DATE = '31 Oktober 2026';
-    public const RELEASE_NAME = 'Auto-Mock Simulator & Multi-Poli APM';
+    public const CURRENT_VERSION = 'v3.3.0';
+    public const RELEASE_DATE = '8 Desember 2026';
+    public const RELEASE_NAME = 'Token Sekali Tampil, Pesan Limit Jelas & Landing Baru';
 
     /**
      * Riwayat rilis & changelog sistem SIMRS Gateway
@@ -15,11 +15,25 @@ class SystemVersion
     {
         return [
             [
+                'version' => 'v3.3.0',
+                'date' => '8 Desember 2026',
+                'title' => 'Token Sekali Tampil, Pesan Limit Jelas & Landing Baru',
+                'badge' => 'Versi Aktif',
+                'badge_color' => 'emerald',
+                'highlights' => [
+                    'API key lengkap hanya tampil sekali setelah dibuat. Token tersamarkan di Portal Klien tidak bisa disalin lagi sebagai kredensial.',
+                    'Respons 401 menjelaskan cara mendapatkan API key, cara memasangnya di Postman, dan contoh curl.',
+                    'Respons 429 membedakan rate_limit_exceeded (120/menit), daily_quota_exceeded (reset 00:00 WIB), dan invalid_api_key_attempts, lengkap dengan header Retry-After.',
+                    'Koleksi Postman dibuat dari rute backend yang benar-benar ada: 30 request (24 BPJS VClaim, 6 SATUSEHAT) dengan variabel base_url, api_key, dan mock_mode.',
+                    'Landing page ditulis ulang: contoh request dan respons asli mode simulasi, klaim regulasi tanpa bukti dihapus, navbar responsif, dan font Satoshi dimuat dari server sendiri.',
+                ],
+            ],
+            [
                 'version' => 'v3.2.0',
                 'date' => '31 Oktober 2026',
                 'title' => 'Auto-Mock Postman & Fix Timezone WIB',
-                'badge' => 'Versi Aktif',
-                'badge_color' => 'emerald',
+                'badge' => 'Simulator',
+                'badge_color' => 'slate',
                 'highlights' => [
                     'Fitur Auto-Mock Postman: request ke endpoint backend yang tersedia otomatis merespons data simulasi (HTTP 200) walau kredensial BPJS belum diisi.',
                     'Dukungan header X-Mock-Mode: true di Postman Collection untuk beralih antara live bridging dan simulasi instan.',

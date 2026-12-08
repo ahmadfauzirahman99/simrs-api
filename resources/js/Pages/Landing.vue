@@ -9,7 +9,7 @@ const props = defineProps({
     },
     currentVersion: {
         type: String,
-        default: 'v3.2.0',
+        default: '',
     },
     releaseName: {
         type: String,

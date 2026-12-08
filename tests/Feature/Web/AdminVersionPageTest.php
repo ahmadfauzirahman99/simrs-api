@@ -52,4 +52,12 @@ class AdminVersionPageTest extends TestCase
                 'current_version',
             ]);
     }
+
+    public function test_latest_release_matches_current_version(): void
+    {
+        $latest = \App\Support\SystemVersion::releases()[0];
+
+        $this->assertSame(\App\Support\SystemVersion::CURRENT_VERSION, $latest['version']);
+        $this->assertSame(\App\Support\SystemVersion::RELEASE_DATE, $latest['date']);
+    }
 }
