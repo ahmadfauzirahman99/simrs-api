@@ -77,16 +77,78 @@ class ApiClientRateLimitTest extends TestCase
 
     public function test_trial_quota_counts_every_request_and_blocks_after_limit(): void
     {
+        $this->travelTo(now('Asia/Jakarta')->setDate(2026, 12, 8)->setTime(23, 59, 30));
+        config(['app.standalone' => false]);
         $token = $this->makeClient('trial@rs.id');
         $user = User::where('email', 'trial@rs.id')->first();
-        $key = "client_req_{$user->id}_" . now()->format('Y-m-d');
-        Cache::put($key, 48, now()->endOfDay());
+        $key = "client_req_{$user->id}_" . now('Asia/Jakarta')->format('Y-m-d');
+        Cache::put($key, 48, 30);
 
         $this->callApi(['X-API-KEY' => $token])->assertOk()->assertHeader('X-Quota-Remaining', '1');
         $this->callApi(['X-API-KEY' => $token])->assertOk()->assertHeader('X-Quota-Remaining', '0');
-        $this->callApi(['X-API-KEY' => $token])->assertStatus(429);
+        $this->callApi(['X-API-KEY' => $token])->assertStatus(429)
+            ->assertJsonPath('metaData.error', 'daily_quota_exceeded')
+            ->assertJsonPath('retry_after_seconds', 30)
+            ->assertJsonPath('response.quota_used', 50)
+            ->assertJsonPath('response.quota_limit', 50)
+            ->assertJsonStructure(['response' => ['upgrade_url']])
+            ->assertHeader('Retry-After', '30')
+            ->assertHeader('X-Quota-Type', 'trial-50/day')
+            ->assertHeader('X-Quota-Remaining', '0');
 
         // Request yang ditolak tidak ikut terhitung sebagai pemakaian.
         $this->assertSame(50, (int) Cache::get($key));
+        $this->travel(31)->seconds();
+        $this->callApi(['X-API-KEY' => $token])->assertOk()->assertHeader('X-Quota-Remaining', '49');
+        $this->travelBack();
+    }
+
+    public function test_valid_client_receives_json_on_121st_request_then_recovers(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+        config(['app.standalone' => true]);
+        $token = $this->makeClient('rate@rs.id');
+
+        for ($i = 0; $i < 120; $i++) {
+            $this->callApi(['X-API-KEY' => $token])->assertOk();
+        }
+
+        $this->flushHeaders()->withHeaders(['X-API-KEY' => $token])
+            ->get('/api/v1/')
+            ->assertStatus(429)
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertHeader('Retry-After', '60')
+            ->assertJsonPath('metaData.error', 'rate_limit_exceeded')
+            ->assertJsonPath('retry_after_seconds', 60);
+
+        $this->travel(61)->seconds();
+        $this->callApi(['X-API-KEY' => $token])->assertOk()->assertHeader('X-RateLimit-Remaining', '119');
+        $this->travelBack();
+    }
+
+    public function test_invalid_auth_production_throttle_preserves_rolling_window(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+        $this->app->instance('env', 'production');
+
+        try {
+            for ($i = 0; $i < 25; $i++) {
+                $this->callApi(['X-API-KEY' => 'invalid-test-key'])->assertStatus(401);
+            }
+
+            $this->callApi(['X-API-KEY' => 'invalid-test-key'])->assertStatus(429)
+                ->assertJsonPath('metaData.error', 'invalid_api_key_attempts')
+                ->assertJsonPath('retry_after_seconds', 600)
+                ->assertHeader('Retry-After', '600');
+
+            $this->travel(599)->seconds();
+            $this->callApi(['X-API-KEY' => 'invalid-test-key'])->assertStatus(429)
+                ->assertJsonPath('metaData.error', 'invalid_api_key_attempts');
+            $this->travel(601)->seconds();
+            $this->callApi(['X-API-KEY' => 'invalid-test-key'])->assertStatus(401);
+        } finally {
+            $this->app->instance('env', 'testing');
+            $this->travelBack();
+        }
     }
 }

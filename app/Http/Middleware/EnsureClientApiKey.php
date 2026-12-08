@@ -46,10 +46,12 @@ class EnsureClientApiKey
                     return response()->json([
                         'metaData' => [
                             'code' => '429',
-                            'message' => 'Terlalu banyak percobaan autentikasi dengan API Key tidak valid. Akses IP Anda ditangguhkan selama 10 menit demi keamanan.',
+                            'error' => 'invalid_api_key_attempts',
+                            'message' => 'Terlalu banyak percobaan autentikasi gagal dari IP ini. Hentikan retry otomatis, tunggu 10 menit sejak percobaan terakhir, lalu periksa konfigurasi API Key di Portal Klien sebelum mencoba kembali.',
                         ],
+                        'retry_after_seconds' => 600,
                         'response' => null,
-                    ], 429);
+                    ], 429, ['Retry-After' => '600']);
                 }
             }
 
@@ -76,11 +78,13 @@ class EnsureClientApiKey
         }
 
         // Always track daily request count for all users (trial & pro)
-        $today = now()->format('Y-m-d');
+        $quotaNow = now('Asia/Jakarta');
+        $today = $quotaNow->format('Y-m-d');
+        $retryAfter = (int) $quotaNow->diffInSeconds($quotaNow->copy()->endOfDay()) + 1;
         $cacheKey = "client_req_{$user->id}_{$today}";
 
         // Hitung atomik: increment dulu, baru dicek. Request bersamaan tidak bisa lolos melewati kuota.
-        Cache::add($cacheKey, 0, now()->endOfDay());
+        Cache::add($cacheKey, 0, $retryAfter);
         $usedToday = (int) Cache::increment($cacheKey);
 
         // Quota Enforcement: Unlimited vs Trial
@@ -104,14 +108,21 @@ class EnsureClientApiKey
             return response()->json([
                 'metaData' => [
                     'code' => '429',
-                    'message' => "Batas kuota uji coba {$trialLimit} request/hari telah tercapai. Upgrade ke Lisensi Bulanan {$formattedPrice} / bulan{$promoMsg} untuk Akses Semaunya (Unlimited Request).",
+                    'error' => 'daily_quota_exceeded',
+                    'message' => "Batas kuota uji coba {$trialLimit} request/hari telah tercapai. Tunggu reset pukul 00.00 WIB atau upgrade ke Lisensi Bulanan {$formattedPrice} / bulan{$promoMsg} untuk Akses Semaunya (Unlimited Request).",
                 ],
+                'retry_after_seconds' => $retryAfter,
                 'response' => [
                     'quota_used' => $usedToday,
                     'quota_limit' => $trialLimit,
                     'upgrade_url' => 'https://t.me/' . $telegramContact,
                 ],
-            ], 429);
+            ], 429, [
+                'Retry-After' => (string) $retryAfter,
+                'X-Client-Id' => "CLIENT-{$user->id}",
+                'X-Quota-Type' => "trial-{$trialLimit}/day",
+                'X-Quota-Remaining' => (string) max(0, $trialLimit - $usedToday),
+            ]);
         }
 
         /** @var Response $response */

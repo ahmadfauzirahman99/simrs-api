@@ -1,8 +1,8 @@
 {
     "info": {
-        "_postman_id": "simrs-gateway-bpjs-v3",
-        "name": "SIMRS Gateway BPJS & SATUSEHAT v3.0",
-        "description": "Koleksi Postman resmi untuk SIMRS Gateway BPJS Kesehatan (VClaim, Rujukan, SEP, Surat Kontrol, Antrean) dan Kemenkes SATUSEHAT FHIR.\n\nSistem mengurus enkripsi AES-256-CBC, kalkulasi signature HMAC-SHA256, dan dekripsi respons LZ-string secara otomatis.",
+        "_postman_id": "simrs-gateway-backend",
+        "name": "SIMRS Gateway - Endpoint Backend Tersedia",
+        "description": "Subset contoh katalog yang cocok dengan method dan path router backend. Bukan seluruh 209 item simulator BPJS dan bukan seluruh layanan Trustmark. SATUSEHAT disertakan hanya untuk contoh katalog yang memiliki rute backend. Contoh memerlukan data dan konfigurasi integrasi yang sesuai; kecocokan rute bukan verifikasi layanan live.\n\nIsi api_key dengan API key dari Portal Klien, bukan token bertanda bintang/masked. Rahasia BPJS dan SATUSEHAT dikonfigurasi di server, tidak dikirim melalui koleksi. mock_mode default true dikirim melalui X-Mock-Mode untuk simulasi BPJS; gunakan false untuk layanan live yang sudah dikonfigurasi. SATUSEHAT tidak memakai mode mock ini dan tetap memerlukan konfigurasi serta data uji yang sesuai. Atur delay Collection Runner minimal 600 ms antar-request. Jika menerima HTTP 429, tunggu sesuai header Retry-After sebelum mencoba lagi. Jangan retry token invalid secara otomatis.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "variable": [
@@ -13,29 +13,13 @@
         },
         {
             "key": "api_key",
-            "value": "MASUKKAN_API_KEY_SANCTUM_ANDA_DISINI",
-            "type": "string"
-        },
-        {
-            "key": "cons_id",
-            "value": "12345",
-            "type": "string"
-        },
-        {
-            "key": "secret_key",
-            "value": "userSecret123",
-            "type": "string"
-        },
-        {
-            "key": "user_key",
-            "value": "userKeyBPJS99",
+            "value": "MASUKKAN_API_KEY_DARI_PORTAL_KLIEN",
             "type": "string"
         },
         {
             "key": "mock_mode",
             "value": "true",
-            "type": "string",
-            "description": "true = simulasi dummy response (aman tanpa kredensial BPJS), false = live bridging"
+            "type": "string"
         }
     ],
     "auth": {
@@ -50,182 +34,121 @@
     },
     "item": [
         {
-            "name": "1. Peserta BPJS (VClaim)",
+            "name": "BPJS / VClaim",
             "item": [
                 {
-                    "name": "Cari Peserta by No. Kartu BPJS",
+                    "name": "Cari Peserta",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/peserta?nomor=0001234567890&tipe=1",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "peserta"
-                            ],
-                            "query": [
-                                {
-                                    "key": "nomor",
-                                    "value": "0001234567890",
-                                    "description": "Nomor Kartu BPJS (13 Digit)"
-                                },
-                                {
-                                    "key": "tipe",
-                                    "value": "1",
-                                    "description": "1: No. Kartu, 2: NIK KTP"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/peserta?nomor=0001234567890&tipe=1",
+                        "description": "Pencarian peserta berdasarkan nomor kartu atau NIK."
                     }
                 },
                 {
-                    "name": "Cari Peserta by NIK KTP",
+                    "name": "Cari SEP",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/peserta?nomor=3201234567890001&tipe=2",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "peserta"
-                            ],
-                            "query": [
-                                {
-                                    "key": "nomor",
-                                    "value": "3201234567890001",
-                                    "description": "Nomor NIK KTP (16 Digit)"
-                                },
-                                {
-                                    "key": "tipe",
-                                    "value": "2",
-                                    "description": "1: No. Kartu, 2: NIK KTP"
-                                }
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "2. SEP (Surat Eligibilitas Peserta)",
-            "item": [
-                {
-                    "name": "Cari Detail SEP by Nomor SEP",
-                    "request": {
-                        "method": "GET",
-                        "header": [
+                            },
                             {
-                                "key": "Accept",
-                                "value": "application/json"
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/sep?noSep=0001R0010124V000001",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "sep"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noSep",
-                                    "value": "0001R0010124V000001"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/sep?no_sep=0301R0110326V000001",
+                        "description": "Pencarian detail SEP berdasarkan nomor SEP."
                     }
                 },
                 {
-                    "name": "Histori Pelayanan Peserta",
+                    "name": "Riwayat Pelayanan Peserta",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/sep-riwayat?noKartu=0001234567890&tglMulai=2026-01-01&tglAkhir=2026-03-31",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "sep-riwayat"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noKartu",
-                                    "value": "0001234567890"
-                                },
-                                {
-                                    "key": "tglMulai",
-                                    "value": "2026-01-01"
-                                },
-                                {
-                                    "key": "tglAkhir",
-                                    "value": "2026-03-31"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/sep-riwayat?no_kartu=0001234567890",
+                        "description": "Riwayat pelayanan peserta berdasarkan nomor kartu BPJS."
                     }
                 },
                 {
-                    "name": "Insert / Buat SEP Baru",
+                    "name": "Insert SEP",
                     "request": {
                         "method": "POST",
                         "header": [
                             {
-                                "key": "Content-Type",
+                                "key": "Accept",
                                 "value": "application/json"
                             },
                             {
-                                "key": "Accept",
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
                                 "value": "application/json"
                             }
                         ],
+                        "url": "{{base_url}}/api/v1/bpjs/sep",
+                        "description": "Membuat SEP baru ke BPJS VClaim.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"request\": {\n        \"t_sep\": {\n            \"noKartu\": \"0001234567890\",\n            \"tglSep\": \"2026-10-31\",\n            \"ppkPelayanan\": \"0001R001\",\n            \"jnsPelayanan\": \"2\",\n            \"klsRawat\": {\n                \"klsRawatHak\": \"3\"\n            },\n            \"noMR\": \"MR-89210\",\n            \"rujukan\": {\n                \"asalRujukan\": \"1\",\n                \"tglRujukan\": \"2026-10-31\",\n                \"noRujukan\": \"0001R0010124B000001\",\n                \"ppkRujukan\": \"00010001\"\n            },\n            \"catatan\": \"Pemeriksaan Poli Penyakit Dalam\",\n            \"diagAwal\": \"A09\",\n            \"poli\": {\n                \"tujuan\": \"INT\",\n                \"eksekutif\": \"0\"\n            },\n            \"cob\": {\n                \"cob\": \"0\"\n            },\n            \"katarak\": {\n                \"katarak\": \"0\"\n            },\n            \"jaminan\": {\n                \"lakaLantas\": \"0\",\n                \"penjamin\": {\n                    \"tglKejadian\": \"\"\n                }\n            },\n            \"tujuanKunj\": \"0\",\n            \"flagProcedure\": \"\",\n            \"kdPenunjang\": \"\",\n            \"assesmentPel\": \"\",\n            \"skdp\": {\n                \"noSurat\": \"\",\n                \"kodeDPJP\": \"12345\"\n            },\n            \"dpjpLayan\": \"12345\",\n            \"noTelp\": \"081234567890\",\n            \"user\": \"SIMRS-ADMIN\"\n        }\n    }\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/sep",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "sep"
-                            ]
+                            "raw": "{\n    \"request\": {\n        \"t_sep\": {\n            \"noKartu\": \"0001234567890\",\n            \"tglSep\": \"2026-03-19\",\n            \"ppkPelayanan\": \"0301R011\",\n            \"jnsPelayanan\": \"2\",\n            \"klsRawat\": {\n                \"klsRawatHak\": \"3\"\n            },\n            \"noMR\": \"RM-001\",\n            \"rujukan\": {\n                \"asalRujukan\": \"1\",\n                \"tglRujukan\": \"2026-03-18\",\n                \"noRujukan\": \"RJK-001\",\n                \"ppkRujukan\": \"0301P001\"\n            },\n            \"catatan\": \"Kontrol dari dashboard admin\",\n            \"diagAwal\": \"K30\",\n            \"poli\": {\n                \"tujuan\": \"INT\",\n                \"eksekutif\": \"0\"\n            },\n            \"cob\": {\n                \"cob\": \"0\"\n            },\n            \"katarak\": {\n                \"katarak\": \"0\"\n            },\n            \"jaminan\": {\n                \"lakaLantas\": \"0\"\n            },\n            \"tujuanKunj\": \"0\",\n            \"flagProcedure\": \"\",\n            \"kdPenunjang\": \"\",\n            \"assesmentPel\": \"\",\n            \"skdp\": {\n                \"noSurat\": \"\",\n                \"kodeDPJP\": \"\"\n            },\n            \"dpjpLayan\": \"12345\",\n            \"noTelp\": \"081234567890\",\n            \"user\": \"admin-ui\"\n        }\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Update SEP",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/sep",
+                        "description": "Mengubah SEP yang sudah ada.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"request\": {\n        \"t_sep\": {\n            \"noSep\": \"0301R0110521V000037\",\n            \"klsRawat\": {\n                \"klsRawatHak\": \"3\",\n                \"klsRawatNaik\": \"\",\n                \"pembiayaan\": \"\",\n                \"penanggungJawab\": \"\"\n            },\n            \"noMR\": \"00469120\",\n            \"catatan\": \"\",\n            \"diagAwal\": \"E10\",\n            \"poli\": {\n                \"tujuan\": \"IGD\",\n                \"eksekutif\": \"0\"\n            },\n            \"cob\": {\n                \"cob\": \"0\"\n            },\n            \"katarak\": {\n                \"katarak\": \"0\"\n            },\n            \"jaminan\": {\n                \"lakaLantas\": \"0\",\n                \"penjamin\": {\n                    \"tglKejadian\": \"\",\n                    \"keterangan\": \"\",\n                    \"suplesi\": {\n                        \"suplesi\": \"0\",\n                        \"noSepSuplesi\": \"\",\n                        \"lokasiLaka\": {\n                            \"kdPropinsi\": \"\",\n                            \"kdKabupaten\": \"\",\n                            \"kdKecamatan\": \"\"\n                        }\n                    }\n                }\n            },\n            \"dpjpLayan\": \"46\",\n            \"noTelp\": \"08522038363\",\n            \"user\": \"Cobaws\"\n        }\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
                         }
                     }
                 },
@@ -235,395 +158,119 @@
                         "method": "DELETE",
                         "header": [
                             {
-                                "key": "Content-Type",
+                                "key": "Accept",
                                 "value": "application/json"
                             },
                             {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"request\": {\n        \"t_sep\": {\n            \"noSep\": \"0001R0010124V000001\",\n            \"user\": \"SIMRS-ADMIN\"\n        }\n    }\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/sep",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "sep"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "3. Rujukan BPJS (Faskes 1 & Antar RS)",
-            "item": [
-                {
-                    "name": "Cari Rujukan by No. Rujukan (FKTP)",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/rujukan?noRujukan=0001R0010124B000001",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "rujukan"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noRujukan",
-                                    "value": "0001R0010124B000001"
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Cari Rujukan by No. Kartu BPJS (FKTP)",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/rujukan/peserta?noKartu=0001234567890",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "rujukan",
-                                "peserta"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noKartu",
-                                    "value": "0001234567890"
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Cari Rujukan Antar RS (FKTL)",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/rujukan/rs?noRujukan=0001R0010124B000001",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "rujukan",
-                                "rs"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noRujukan",
-                                    "value": "0001R0010124B000001"
-                                }
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "4. Surat Kontrol & SPRI",
-            "item": [
-                {
-                    "name": "Cari Surat Kontrol by Nomor",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/surat-kontrol?noSuratKontrol=0001R0010124K000001",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "surat-kontrol"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noSuratKontrol",
-                                    "value": "0001R0010124K000001"
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Cari Surat Kontrol by Nomor SEP",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/surat-kontrol/sep?noSep=0001R0010124V000001",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "surat-kontrol",
-                                "sep"
-                            ],
-                            "query": [
-                                {
-                                    "key": "noSep",
-                                    "value": "0001R0010124V000001"
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Buat Surat Kontrol Baru",
-                    "request": {
-                        "method": "POST",
-                        "header": [
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
                             {
                                 "key": "Content-Type",
                                 "value": "application/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
                             }
                         ],
+                        "url": "{{base_url}}/api/v1/bpjs/sep",
+                        "description": "Menghapus SEP.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"request\": {\n        \"noSEP\": \"0001R0010124V000001\",\n        \"kodeDokter\": \"12345\",\n        \"poliKontrol\": \"INT\",\n        \"tglRencanaKontrol\": \"2026-11-07\",\n        \"user\": \"SIMRS-ADMIN\"\n    }\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/surat-kontrol",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "surat-kontrol"
-                            ]
+                            "raw": "{\n    \"request\": {\n        \"t_sep\": {\n            \"noSep\": \"0301R0110326V000001\",\n            \"user\": \"admin-ui\"\n        }\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
                         }
                     }
                 },
                 {
-                    "name": "Buat SPRI (Surat Perintah Rawat Inap)",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"request\": {\n        \"noKartu\": \"0001234567890\",\n        \"kodeDokter\": \"12345\",\n        \"poliKontrol\": \"INT\",\n        \"tglRencanaKontrol\": \"2026-10-31\",\n        \"user\": \"SIMRS-ADMIN\"\n    }\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/spri",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "spri"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "5. Antrean RS (Antrol)",
-            "item": [
-                {
-                    "name": "Status Antrean Poli Hari Ini",
+                    "name": "Monitoring Kunjungan",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/antrean/status?kodePoli=INT&tanggal=2026-10-31",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "antrean",
-                                "status"
-                            ],
-                            "query": [
-                                {
-                                    "key": "kodePoli",
-                                    "value": "INT"
-                                },
-                                {
-                                    "key": "tanggal",
-                                    "value": "2026-10-31"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/monitoring-kunjungan?tanggal=2026-03-19&tipe=2",
+                        "description": "Monitoring kunjungan berdasarkan tanggal dan jenis pelayanan."
                     }
                 },
                 {
-                    "name": "Ambil Nomor Antrean",
+                    "name": "Monitoring Klaim",
                     "request": {
-                        "method": "POST",
+                        "method": "GET",
                         "header": [
                             {
-                                "key": "Content-Type",
+                                "key": "Accept",
                                 "value": "application/json"
                             },
                             {
-                                "key": "Accept",
-                                "value": "application/json"
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"nomorkartu\": \"0001234567890\",\n    \"nik\": \"3201234567890001\",\n    \"nohp\": \"081234567890\",\n    \"kodepoli\": \"INT\",\n    \"namapoli\": \"Penyakit Dalam\",\n    \"pasienbaru\": 0,\n    \"norm\": \"MR-89210\",\n    \"tanggalperiksa\": \"2026-10-31\",\n    \"kodedokter\": 12345,\n    \"namadokter\": \"dr. Budi Santoso, Sp.PD\",\n    \"jampraktek\": \"08:00-12:00\",\n    \"jeniskunjungan\": 1,\n    \"nomorreferensi\": \"0001R0010124B000001\"\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/antrean/ambil",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "antrean",
-                                "ambil"
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "6. Referensi BPJS",
-            "item": [
-                {
-                    "name": "Referensi Poli BPJS",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/referensi/poli?nama=INT",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "referensi",
-                                "poli"
-                            ],
-                            "query": [
-                                {
-                                    "key": "nama",
-                                    "value": "INT"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/monitoring-klaim?tanggal=2026-03-19&tipe=2&status=1",
+                        "description": "Monitoring klaim BPJS."
                     }
                 },
                 {
-                    "name": "Referensi Diagnosa ICD-10",
+                    "name": "Referensi Poli",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/referensi/diagnosa?kode=A09",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "referensi",
-                                "diagnosa"
-                            ],
-                            "query": [
-                                {
-                                    "key": "kode",
-                                    "value": "A09"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/poli?keyword=int",
+                        "description": "Cari referensi poli BPJS."
+                    }
+                },
+                {
+                    "name": "Referensi Diagnosa",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/diagnosa?keyword=k30",
+                        "description": "Cari referensi diagnosa BPJS."
+                    }
+                },
+                {
+                    "name": "Referensi Faskes",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/faskes?keyword=rsud&tipe=2",
+                        "description": "Cari referensi fasilitas kesehatan."
                     }
                 },
                 {
@@ -634,71 +281,14 @@
                             {
                                 "key": "Accept",
                                 "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/referensi/dokter-dpjp?pelayanan=2&tglPelayanan=2026-10-31&kodeSpesialis=INT",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "referensi",
-                                "dokter-dpjp"
-                            ],
-                            "query": [
-                                {
-                                    "key": "pelayanan",
-                                    "value": "2"
-                                },
-                                {
-                                    "key": "tglPelayanan",
-                                    "value": "2026-10-31"
-                                },
-                                {
-                                    "key": "kodeSpesialis",
-                                    "value": "INT"
-                                }
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Referensi Faskes BPJS",
-                    "request": {
-                        "method": "GET",
-                        "header": [
+                            },
                             {
-                                "key": "Accept",
-                                "value": "application/json"
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/referensi/faskes?nama=Bhakti&tipe=2",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "referensi",
-                                "faskes"
-                            ],
-                            "query": [
-                                {
-                                    "key": "nama",
-                                    "value": "Bhakti"
-                                },
-                                {
-                                    "key": "tipe",
-                                    "value": "2",
-                                    "description": "1: Faskes 1 / Puskesmas, 2: RS / FKTL"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/dokter-dpjp?kode=INT&jenis=2&tgl=2026-03-19",
+                        "description": "Cari dokter DPJP berdasarkan spesialis dan tanggal pelayanan."
                     }
                 },
                 {
@@ -709,165 +299,466 @@
                             {
                                 "key": "Accept",
                                 "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/referensi/provinsi",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "referensi",
-                                "provinsi"
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/provinsi",
+                        "description": "Daftar provinsi."
                     }
-                }
-            ]
-        },
-        {
-            "name": "7. Monitoring BPJS",
-            "item": [
+                },
                 {
-                    "name": "Monitoring Kunjungan Pasien",
+                    "name": "Referensi Kabupaten",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/monitoring-kunjungan?tglPelayanan=2026-10-31&jnsPelayanan=2",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "monitoring-kunjungan"
-                            ],
-                            "query": [
-                                {
-                                    "key": "tglPelayanan",
-                                    "value": "2026-10-31"
-                                },
-                                {
-                                    "key": "jnsPelayanan",
-                                    "value": "2",
-                                    "description": "1: Rawat Inap, 2: Rawat Jalan"
-                                }
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/kabupaten?prov=31",
+                        "description": "Daftar kabupaten berdasarkan provinsi."
                     }
                 },
                 {
-                    "name": "Monitoring Status Klaim",
+                    "name": "Referensi Kecamatan",
                     "request": {
                         "method": "GET",
                         "header": [
                             {
                                 "key": "Accept",
                                 "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/bpjs/monitoring-klaim?tglPulang=2026-10-31&jnsPelayanan=1&status=1",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "bpjs",
-                                "monitoring-klaim"
-                            ],
-                            "query": [
-                                {
-                                    "key": "tglPulang",
-                                    "value": "2026-10-31"
-                                },
-                                {
-                                    "key": "jnsPelayanan",
-                                    "value": "1"
-                                },
-                                {
-                                    "key": "status",
-                                    "value": "1",
-                                    "description": "1: Proses Verifikasi, 2: Pending, 3: Klaim"
-                                }
-                            ]
-                        }
-                    }
-                }
-            ]
-        },
-        {
-            "name": "8. SatuSehat Kemenkes (FHIR)",
-            "item": [
-                {
-                    "name": "SatuSehat: Auth Token OAuth2",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
                             },
                             {
-                                "key": "Accept",
-                                "value": "application/json"
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
                             }
                         ],
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/satusehat/oauth/token",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "satusehat",
-                                "oauth",
-                                "token"
-                            ]
-                        }
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/kecamatan?kab=3171",
+                        "description": "Daftar kecamatan berdasarkan kabupaten."
                     }
                 },
                 {
-                    "name": "SatuSehat: Kirim Encounter (Kunjungan)",
+                    "name": "Referensi Prosedur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/referensi/prosedur?keyword=operasi",
+                        "description": "Cari referensi prosedur tindakan."
+                    }
+                },
+                {
+                    "name": "List Rencana Kontrol by Tanggal",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/surat-kontrol/list-tanggal?tgl_awal=2021-03-01&tgl_akhir=2021-03-31&filter=1",
+                        "description": "Data rencana kontrol berdasarkan tanggal awal, tanggal akhir, dan filter pencarian."
+                    }
+                },
+                {
+                    "name": "List Rencana Kontrol",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/surat-kontrol/list?bulan=01&tahun=2022&no_kartu=0002035874204&filter=1",
+                        "description": "Data rencana kontrol berdasarkan nomor kartu peserta, bulan, tahun, dan filter pencarian."
+                    }
+                },
+                {
+                    "name": "Cari Nomor Surat Kontrol",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/surat-kontrol/detail?no_surat_kontrol=0301R0111125K000002",
+                        "description": "Melihat detail nomor surat kontrol untuk kebutuhan kontrol lanjutan peserta."
+                    }
+                },
+                {
+                    "name": "Cari SEP Surat Kontrol",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/surat-kontrol/sep?no_sep=0301R0010819V006059",
+                        "description": "Melihat data SEP untuk keperluan rencana kontrol berdasarkan nomor SEP peserta."
+                    }
+                },
+                {
+                    "name": "Insert Surat Kontrol",
                     "request": {
                         "method": "POST",
                         "header": [
                             {
-                                "key": "Content-Type",
+                                "key": "Accept",
                                 "value": "application/json"
                             },
                             {
-                                "key": "Accept",
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
                                 "value": "application/json"
                             }
                         ],
+                        "url": "{{base_url}}/api/v1/bpjs/surat-kontrol/insert",
+                        "description": "Membuat surat kontrol baru.",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"resourceType\": \"Encounter\",\n    \"status\": \"arrived\",\n    \"class\": {\n        \"system\": \"http:\\/\\/terminology.hl7.org\\/CodeSystem\\/v3-ActCode\",\n        \"code\": \"AMB\",\n        \"display\": \"ambulatory\"\n    },\n    \"subject\": {\n        \"reference\": \"Patient\\/100000040001\",\n        \"display\": \"Pasien Uji Coba\"\n    }\n}"
-                        },
-                        "url": {
-                            "raw": "{{base_url}}/api/v1/satusehat/Encounter",
-                            "host": [
-                                "{{base_url}}"
-                            ],
-                            "path": [
-                                "api",
-                                "v1",
-                                "satusehat",
-                                "Encounter"
-                            ]
+                            "raw": "{\n    \"request\": {\n        \"noSEP\": \"0301R0111018V000006\",\n        \"kodeDokter\": \"12345\",\n        \"poliKontrol\": \"INT\",\n        \"tglRencanaKontrol\": \"2026-03-20\",\n        \"user\": \"admin-ui\"\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Update Surat Kontrol",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/surat-kontrol/update",
+                        "description": "Memperbarui surat kontrol.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"request\": {\n        \"noSuratKontrol\": \"0301R0110321K000002\",\n        \"noSEP\": \"0301R0111018V000006\",\n        \"kodeDokter\": \"11111\",\n        \"poliKontrol\": \"INT\",\n        \"tglRencanaKontrol\": \"2021-03-18\",\n        \"user\": \"coba\"\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Insert SPRI",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/spri/insert",
+                        "description": "Membuat SPRI.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"request\": {\n        \"noKartu\": \"0001116500714\",\n        \"kodeDokter\": \"31537\",\n        \"poliKontrol\": \"BED\",\n        \"tglRencanaKontrol\": \"2021-04-13\",\n        \"user\": \"sss\"\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Update SPRI",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/bpjs/spri/update",
+                        "description": "Memperbarui SPRI.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"request\": {\n        \"noSPRI\": \"0301R0110421K000116\",\n        \"kodeDokter\": \"31537\",\n        \"poliKontrol\": \"ANA\",\n        \"tglRencanaKontrol\": \"2021-04-13\",\n        \"user\": \"cobdda\"\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SATUSEHAT / Auth",
+            "item": [
+                {
+                    "name": "Ambil Token SATUSEHAT",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/satu-sehat/token",
+                        "description": "Mengambil access token SATUSEHAT yang aktif."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SATUSEHAT / FHIR Encounter",
+            "item": [
+                {
+                    "name": "Kirim Encounter",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/satu-sehat/encounter/send",
+                        "description": "Mengirim payload Encounter ke SATUSEHAT.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"reg_id\": \"REG-001\",\n    \"consultation_method\": \"RAJAL\",\n    \"arrived\": \"2026-03-20T08:00\",\n    \"inprogress\": \"2026-03-20T08:15\",\n    \"finished\": \"2026-03-20T09:00\",\n    \"patient_satu_sehat\": \"100000030009\",\n    \"patient_name\": \"Budi Santoso\",\n    \"doctor_satu_sehat\": \"100000020001\",\n    \"unit_name\": \"Poli Penyakit Dalam\",\n    \"location_id\": \"LOC-001\",\n    \"location_name\": \"Ruang Poli Dalam\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SATUSEHAT / FHIR Condition",
+            "item": [
+                {
+                    "name": "Kirim Condition",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/satu-sehat/condition/send",
+                        "description": "Mengirim payload Condition (Diagnosis/Keluhan) ke SATUSEHAT.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"patient_satu_sehat\": \"100000030009\",\n    \"patient_name\": \"Budi Santoso\",\n    \"encounter_id\": \"encounter-001\",\n    \"icd10_code\": \"J06.9\",\n    \"icd10_display\": \"Acute upper respiratory infection, unspecified\",\n    \"category\": \"diagnosis\",\n    \"onset_datetime\": \"2026-03-20T08:00\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SATUSEHAT / FHIR Observation",
+            "item": [
+                {
+                    "name": "Kirim Observation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/satu-sehat/observation/send",
+                        "description": "Mengirim payload Observation (Tanda Vital/Lab) ke SATUSEHAT.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"patient_satu_sehat\": \"100000030009\",\n    \"patient_name\": \"Budi Santoso\",\n    \"encounter_id\": \"encounter-001\",\n    \"loinc_code\": \"8480-6\",\n    \"value\": 120,\n    \"unit\": \"mmHg\",\n    \"category\": \"vital-signs\",\n    \"effective_datetime\": \"2026-03-20T08:30\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SATUSEHAT / FHIR Procedure",
+            "item": [
+                {
+                    "name": "Kirim Procedure",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/satu-sehat/procedure/send",
+                        "description": "Mengirim payload Procedure ke SATUSEHAT.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"patient_satu_sehat\": \"100000030009\",\n    \"patient_name\": \"Budi Santoso\",\n    \"encounter_id\": \"encounter-001\",\n    \"snomed_code\": \"386053000\",\n    \"snomed_display\": \"Evaluation procedure\",\n    \"performed_start\": \"2026-03-20T08:30\",\n    \"performed_end\": \"2026-03-20T08:45\",\n    \"practitioner_id\": \"100000020001\",\n    \"practitioner_name\": \"dr. Ahmad\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "SATUSEHAT / FHIR ServiceRequest",
+            "item": [
+                {
+                    "name": "Kirim ServiceRequest",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Mock-Mode",
+                                "value": "{{mock_mode}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/v1/satu-sehat/service-request/send",
+                        "description": "Mengirim payload ServiceRequest (Permintaan Tindakan/Lab/Rad) ke SATUSEHAT.",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"patient_satu_sehat\": \"100000030009\",\n    \"patient_name\": \"Budi Santoso\",\n    \"encounter_id\": \"encounter-001\",\n    \"snomed_code\": \"108252007\",\n    \"snomed_display\": \"Laboratory procedure\",\n    \"practitioner_id\": \"100000020001\",\n    \"practitioner_name\": \"dr. Ahmad\",\n    \"priority\": \"routine\",\n    \"occurrence_datetime\": \"2026-03-20T09:00\",\n    \"condition_id\": \"\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
                         }
                     }
                 }

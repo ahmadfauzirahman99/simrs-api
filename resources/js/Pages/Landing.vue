@@ -272,7 +272,7 @@ const faqs = [
     },
     {
         q: 'Apakah bisa digunakan untuk persiapan UAT (User Acceptance Test) BPJS Cabang?',
-        a: 'Ya. Salah satu fungsi utama gateway ini adalah sebagai simulator pengujian. Seluruh 209 endpoint telah dilengkapi dengan mock response dummy yang terstruktur rapi sesuai standar katalog BPJS Kesehatan, sehingga tim IT Anda siap melakukan demonstrasi UAT di hadapan tim IT Kantor Cabang BPJS.',
+        a: 'Ya. Web Studio menyediakan 209 item katalog dengan contoh respons simulasi. Koleksi Postman terpisah hanya memuat endpoint yang memiliki rute backend. Respons simulasi bukan bukti kelulusan UAT atau dukungan live seluruh API Trustmark.',
     },
 ];
 
@@ -557,7 +557,7 @@ const toggleFaq = (idx) => {
                         </h1>
 
                         <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                            Hilangkan kerumitan kalkulasi signature timestamp, enkripsi AES-256, dan dekripsi LZ-string. Gateway lokal bebas pakai ini menyediakan <strong>209 endpoint terverifikasi</strong> dan simulator interaktif yang siap dipasang langsung di intranet RS Anda tanpa biaya lisensi.
+                            Hilangkan kerumitan kalkulasi signature timestamp, enkripsi AES-256, dan dekripsi LZ-string. Gateway lokal bebas pakai ini menyediakan <strong>209 item katalog simulator</strong> di Web Studio. Koleksi Postman memuat endpoint backend yang tersedia, bukan seluruh katalog Trustmark.
                         </p>
 
                         <!-- Primary CTAs -->
@@ -586,7 +586,7 @@ const toggleFaq = (idx) => {
                         <div class="border-t border-slate-200 pt-5 grid grid-cols-3 gap-4 text-xs font-mono">
                             <div>
                                 <span class="text-slate-400 block text-[10px] uppercase font-sans font-bold">Katalog Resmi</span>
-                                <span class="text-slate-900 font-bold text-sm">209 Endpoint</span>
+                                <span class="text-slate-900 font-bold text-sm">209 Item Simulator</span>
                             </div>
                             <div>
                                 <span class="text-slate-400 block text-[10px] uppercase font-sans font-bold">Modul BPJS</span>
@@ -703,7 +703,7 @@ const toggleFaq = (idx) => {
                 <div class="text-center space-y-2">
                     <span class="font-mono text-xs font-bold text-teal-800 uppercase tracking-wider">Katalog Komprehensif</span>
                     <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                        Daftar 7 Modul BPJS Kesehatan (209 Endpoint)
+                        Katalog Simulator 7 Modul BPJS Kesehatan (209 Item)
                     </h2>
                     <p class="mx-auto max-w-2xl text-xs sm:text-sm text-slate-600">
                         Setiap modul memiliki skenario pengujian sukses dan gagal yang siap dipresentasikan saat uji coba UAT bersama kantor cabang BPJS.
@@ -805,7 +805,7 @@ const toggleFaq = (idx) => {
 
                             <ul class="space-y-2 text-xs text-slate-700 pt-3 border-t border-slate-200 font-medium">
                                 <li>✓ Full Source Code (Laravel 12 + Vue 3)</li>
-                                <li>✓ 209 Endpoint Resmi BPJS & SATUSEHAT</li>
+                                <li>✓ Web Studio: 209 Item Katalog Simulator BPJS</li>
                                 <li>✓ On-Premise Intranet (Kepatuhan PMK 24)</li>
                                 <li>✓ Tanpa Biaya Lisensi / Tanpa Batas Pasien</li>
                                 <li>✓ Bebas Modifikasi Sesuai SIMRS Lokal</li>
@@ -833,7 +833,7 @@ const toggleFaq = (idx) => {
                                     <svg class="h-3.5 w-3.5 text-amber-600" fill="currentColor" viewBox="0 0 24 24">
                                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
                                     </svg>
-                                    <span>Postman (209)</span>
+                                    <span>Postman (Endpoint Backend)</span>
                                 </a>
                                 <a
                                     :href="githubRepoUrl"

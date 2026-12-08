@@ -142,12 +142,16 @@ const nextResetInfo = computed(() => {
     };
 });
 
-const copyToClipboard = (text, fieldName) => {
-    navigator.clipboard.writeText(text);
-    copiedField.value = fieldName;
-    setTimeout(() => {
-        copiedField.value = '';
-    }, 2000);
+const copyToClipboard = async (text, fieldName) => {
+    try {
+        await navigator.clipboard.writeText(text);
+        copiedField.value = fieldName;
+        setTimeout(() => {
+            copiedField.value = '';
+        }, 2000);
+    } catch {
+        alert('Gagal menyalin. Pilih teks lalu salin secara manual.');
+    }
 };
 
 const regenerateApiKey = () => {
@@ -188,7 +192,7 @@ const telegramUpgradeUrl = computed(() => {
 });
 
 const codeSnippets = computed(() => {
-    const token = props.client.api_key;
+    const token = props.client.api_key || '<API_KEY_ANDA>';
     const pesertaUrl = props.endpoints.bpjs_peserta;
 
     return {
@@ -572,21 +576,26 @@ else:
                                 Buat Ulang Token
                             </button>
                         </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Gunakan token ini pada Header <code class="rounded bg-slate-100 px-1 py-0.5 font-mono text-slate-800">Authorization: Bearer &lt;TOKEN&gt;</code> saat melakukan request dari aplikasi SIMRS lokal Anda.
+                        <p v-if="client.api_key" class="text-xs text-slate-600 leading-relaxed">
+                            Token lengkap hanya ditampilkan sekali. Salin dan simpan sekarang. Di Postman, isi variabel koleksi <code>api_key</code> dengan token ini tanpa awalan Bearer. Gunakan Authorization: Inherit auth from parent.
+                        </p>
+                        <p v-else class="text-xs text-slate-600 leading-relaxed">
+                            Token lengkap tidak dapat ditampilkan lagi. Gunakan salinan yang Anda simpan. Jika hilang, pilih Buat Ulang Token; semua token lama akan dicabut. Jangan gunakan teks tersamarkan sebagai token.
                         </p>
 
-                        <!-- Key Box -->
-                        <div class="flex items-center justify-between rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900 overflow-hidden">
-                            <span class="truncate select-all pr-2">{{ client.api_key }}</span>
+                        <div v-if="client.api_key" class="flex items-center justify-between gap-3 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900">
+                            <span class="min-w-0 break-all select-all">{{ client.api_key }}</span>
                             <button
                                 type="button"
-                                class="shrink-0 rounded bg-white px-2.5 py-1 text-xs font-bold text-slate-700 border border-slate-200 hover:bg-slate-100 transition shadow-2xs"
+                                class="min-h-11 shrink-0 cursor-pointer rounded bg-white px-2.5 py-1 text-xs font-bold text-slate-700 border border-slate-400 hover:bg-slate-100 active:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 transition"
                                 @click="copyToClipboard(client.api_key, 'apikey')"
                             >
                                 {{ copiedField === 'apikey' ? '✓ Tersalin' : 'Salin Token' }}
                             </button>
                         </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            HTTP 429 bukan selalu token salah. Batas API 120 request/menit; Postman Runner gunakan jeda minimal 600 ms. Ikuti Retry-After. Jika pesan menyebut kuota harian, tunggu reset 00:00 WIB. Jika menyebut autentikasi, hentikan retry dan periksa token, bukan ulang terus.
+                        </p>
                     </div>
 
                     <div class="rounded-xl border border-teal-100 bg-teal-50/60 p-3 text-[11px] text-teal-900 space-y-1">
@@ -611,7 +620,7 @@ else:
                             </div>
                             <div>
                                 <span class="font-bold text-amber-950 block">Postman Collection JSON</span>
-                                <span class="text-[10px] text-amber-700">Format v2.1.0 • Siap Import & Langsung Pakai</span>
+                                <span class="text-[10px] text-amber-800">Endpoint backend tersedia, bukan seluruh 209 item simulator. Isi api_key setelah import.</span>
                             </div>
                         </div>
                         <a
@@ -645,7 +654,7 @@ else:
                                 </div>
                                 <div>
                                     <h3 class="text-sm font-bold">Akses Semaunya (Unlimited)</h3>
-                                    <p class="text-xs text-emerald-700">Tidak ada batas harian. Bebas memanggil semua 209 endpoint tanpa henti.</p>
+                                    <p class="text-xs text-emerald-700">Tidak ada batas harian. Batas keamanan 120 request/menit tetap berlaku.</p>
                                 </div>
                             </div>
                         </div>

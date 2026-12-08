@@ -49,7 +49,18 @@ class AppServiceProvider extends ServiceProvider
         //    tidak saling memblokir dan ganti token/IP tidak me-reset jatah. Token tidak valid -> per IP.
         RateLimiter::for('api', function (Request $request) {
             $clientId = EnsureClientApiKey::resolveToken($request)?->tokenable_id ?? $request->user()?->id;
-            return Limit::perMinute(120)->by($clientId ? "client:{$clientId}" : "ip:{$request->ip()}");
+            return Limit::perMinute(120)->by($clientId ? "client:{$clientId}" : "ip:{$request->ip()}")
+                ->response(function (Request $request, array $headers) {
+                    return response()->json([
+                        'metaData' => [
+                            'code' => '429',
+                            'error' => 'rate_limit_exceeded',
+                            'message' => 'Batas 120 request per menit tercapai. Tunggu sesuai Retry-After sebelum mengirim ulang. Atur delay Postman Runner minimal 600 ms; mengganti API Key tidak mengatur ulang batas ini.',
+                        ],
+                        'retry_after_seconds' => (int) $headers['Retry-After'],
+                        'response' => null,
+                    ], 429, $headers);
+                });
         });
 
         // 6. Limiter Upload Bukti Transfer: Max 10 kali per 5 menit per user/IP (mencegah disk exhaustion DoS)

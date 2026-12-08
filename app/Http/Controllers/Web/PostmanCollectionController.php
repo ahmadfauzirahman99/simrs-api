@@ -4,22 +4,13 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Support\PostmanCollectionBuilder;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class PostmanCollectionController extends Controller
 {
-    public function download(Request $request): Response
+    public function download(): Response
     {
-        $user = $request->user();
-        $userApiKey = null;
-
-        if ($user) {
-            $userApiKey = $user->tokens()->latest()->first()?->tokenable_id ? null : null;
-            // If user has a token, we can use their latest plain token if available, or placeholder
-        }
-
-        $collection = PostmanCollectionBuilder::build($userApiKey, url('/'));
+        $collection = PostmanCollectionBuilder::build(baseUrl: url('/'));
 
         $filename = 'simrs-gateway-bpjs-postman-collection.json';
 

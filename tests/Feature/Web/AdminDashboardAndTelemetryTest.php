@@ -134,7 +134,6 @@ class AdminDashboardAndTelemetryTest extends TestCase
         $json = json_decode($response->getContent(), true);
         $this->assertIsArray($json);
         $this->assertArrayHasKey('info', $json);
-        $this->assertEquals('SIMRS Gateway BPJS & SATUSEHAT v3.0', $json['info']['name']);
         $this->assertArrayHasKey('item', $json);
         $this->assertNotEmpty($json['item']);
     }

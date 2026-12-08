@@ -57,7 +57,9 @@ class ClientRegistrationAndApiTest extends TestCase
 
         $response = $this->actingAs($user)->get('/client/dashboard');
 
-        $response->assertOk();
+        $response->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Client/Dashboard')
+            ->where('client.api_key', null));
     }
 
     public function test_trial_client_can_access_bpjs_tester_studio_ui(): void
@@ -106,6 +108,26 @@ class ClientRegistrationAndApiTest extends TestCase
         $response->assertRedirect(route('client.dashboard'));
         $response->assertSessionHas('new_api_key');
         $this->assertCount(1, $user->fresh()->tokens);
+    }
+
+    public function test_new_token_is_shown_once_and_authenticates_after_reload(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/client/dashboard')
+            ->assertInertia(fn ($page) => $page
+                ->component('Client/Dashboard')
+                ->where('client.api_key', fn ($key) => is_string($key) && str_contains($key, '|')));
+
+        $this->post('/client/api-keys/regenerate')->assertRedirect('/client/dashboard');
+        $token = session('new_api_key');
+        $this->get('/client/dashboard')->assertInertia(fn ($page) => $page
+            ->component('Client/Dashboard')->where('client.api_key', $token));
+        $this->get('/client/dashboard')->assertInertia(fn ($page) => $page
+            ->component('Client/Dashboard')->where('client.api_key', null));
+
+        $this->app['auth']->forgetGuards();
+        $this->withHeader('Authorization', 'Bearer ' . $token)->getJson('/api/v1/')
+            ->assertOk()->assertHeader('X-Client-Id', 'CLIENT-' . $user->id);
     }
 
     public function test_external_api_request_with_valid_bearer_token(): void

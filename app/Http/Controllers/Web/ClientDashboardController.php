@@ -19,10 +19,7 @@ class ClientDashboardController extends Controller
         $latestToken = $user->tokens()->latest()->first();
         $apiKey = session('new_api_key');
 
-        if (!$apiKey && $latestToken) {
-            // Display masked format if existing
-            $apiKey = 'simrs_' . substr(md5($latestToken->id . $user->id), 0, 8) . '...' . substr($latestToken->token, -6);
-        } elseif (!$apiKey && !$latestToken) {
+        if (!$apiKey && !$latestToken) {
             $plain = $user->createToken('default-key')->plainTextToken;
             $apiKey = $plain;
         }
