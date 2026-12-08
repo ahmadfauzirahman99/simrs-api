@@ -88,5 +88,17 @@ class BpjsMockRegistry
                 }
             }
         }
+
+        foreach ([
+            '/rujukan/detail' => '/Rujukan/{parameter}',
+            '/rujukan/list' => '/Rujukan/List/Peserta/{parameter}',
+            // Source loader stops endpoint paths at whitespace in "{Parameter 1}".
+            '/rujukan/jumlah-sep' => '/Rujukan/JumlahSEP/{Parameter',
+        ] as $path => $sourcePath) {
+            $sourceKey = 'GET:/api/v1/bpjs/vclaim' . strtolower($sourcePath);
+            if (isset(self::$lookupTable[$sourceKey])) {
+                self::$lookupTable['GET:/api/v1/bpjs' . $path] = self::$lookupTable[$sourceKey];
+            }
+        }
     }
 }
