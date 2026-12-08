@@ -11,6 +11,38 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+@font-face {
+    font-family: 'Satoshi';
+    src: url('/fonts/satoshi/Satoshi-400.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url('/fonts/satoshi/Satoshi-500.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url('/fonts/satoshi/Satoshi-700.woff2') format('woff2');
+    font-weight: 600 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Satoshi';
+    src: url('/fonts/satoshi/Satoshi-900.woff2') format('woff2');
+    font-weight: 800 900;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --app-canvas: #eef6f3;
     --app-ink: #0f172a;
@@ -22,6 +54,28 @@
 
 html {
     scroll-behavior: smooth;
+}
+
+::selection {
+    background: #99f6e4;
+    color: #042f2e;
+}
+
+:where(a[href], button:not(:disabled), summary, label[for], select, [role='button']) {
+    cursor: pointer;
+}
+
+:where(button:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+}
+
+:where(a, button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+}
+
+.apm-section :where(a, button):focus-visible {
+    outline-color: #5eead4;
 }
 
 body {
@@ -62,6 +116,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     .apm-ticket {
         transform: none;
         transition: none;

@@ -21,8 +21,8 @@ class SystemVersion
                 'badge' => 'Versi Aktif',
                 'badge_color' => 'emerald',
                 'highlights' => [
-                    'Fitur Auto-Mock Postman: request Postman ke 209 endpoint BPJS otomatis merespons data dummy sukses (HTTP 200) tanpa melempar cURL error 500 walau kredensial belum diisi.',
-                    'Dukungan header `X-Mock-Mode: true` di Postman Collection untuk beralih antara live bridging dan simulasi instan.',
+                    'Fitur Auto-Mock Postman: request ke endpoint backend yang tersedia otomatis merespons data simulasi (HTTP 200) walau kredensial BPJS belum diisi.',
+                    'Dukungan header X-Mock-Mode: true di Postman Collection untuk beralih antara live bridging dan simulasi instan.',
                     'Pembaruan zona waktu global ke Asia/Jakarta (WIB) pada database, Docker container, dan dashboard admin.',
                     'Migrasi penyesuaian otomatis untuk 278+ rekaman log lawas dari UTC ke WIB.',
                 ],
@@ -36,8 +36,8 @@ class SystemVersion
                 'highlights' => [
                     'Transisi lisensi resmi ke MIT License (100% Free & Open Source).',
                     'Integrasi portal donasi komunitas pengembang melalui Saweria.',
-                    'Penyediaan link download langsung Source Code (.ZIP) dan Postman Collection 209 Endpoint gratis tanpa registrasi.',
-                    'Pembaruan dokumentasi README dengan visual badge, diagram alur data PMK 24, dan panduan APM.',
+                    'Penyediaan link download langsung Source Code (.ZIP) dan Postman Collection endpoint backend tanpa registrasi.',
+                    'Pembaruan dokumentasi README dengan visual badge, diagram alur data, dan panduan APM.',
                 ],
             ],
             [
@@ -73,7 +73,7 @@ class SystemVersion
                 'badge' => 'Studio UI',
                 'badge_color' => 'slate',
                 'highlights' => [
-                    'Peluncuran Web Studio Tester interaktif untuk pengujian 209 endpoint BPJS tanpa pasien riil.',
+                    'Peluncuran Web Studio Tester interaktif dengan 209 item katalog simulator BPJS tanpa pasien riil.',
                     'Mesin enkripsi HMAC-SHA256 timestamp signature & dekripsi LZ-string otomatis.',
                     'Audit trail dan telemetri request latensi di dashboard administrator.',
                 ],

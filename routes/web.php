@@ -11,8 +11,6 @@ use Inertia\Inertia;
 
 Route::get('/', function () {
     return Inertia::render('Landing', [
-        'whatsappNumber' => config('app.whatsapp_contact'),
-        'supportEmail' => config('app.support_email'),
         'user' => auth()->user(),
         'currentVersion' => \App\Support\SystemVersion::CURRENT_VERSION,
         'releaseName' => \App\Support\SystemVersion::RELEASE_NAME,
