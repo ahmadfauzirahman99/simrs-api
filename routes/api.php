@@ -26,6 +26,26 @@ use App\Http\Controllers\Api\SatuSehat\ObservationController;
 use App\Http\Controllers\Api\SatuSehat\ProcedureController;
 use App\Http\Controllers\Api\SatuSehat\ServiceRequestController;
 use App\Http\Controllers\Api\SatuSehat\TokenController;
+use App\Http\Controllers\Api\SimulationController;
+use App\Http\Middleware\SimulationResponse;
+
+Route::prefix('v1/simulasi')->middleware([SimulationResponse::class, 'throttle:api', 'client.api'])->group(function () {
+    Route::get('/bpjs/peserta', [SimulationController::class, 'peserta']);
+    Route::get('/bpjs/rujukan/detail', [SimulationController::class, 'rujukanDetail']);
+    Route::get('/bpjs/rujukan/list', [SimulationController::class, 'rujukanList']);
+    Route::post('/bpjs/sep', [SimulationController::class, 'sepCreate']);
+    Route::get('/bpjs/sep', [SimulationController::class, 'sepRead']);
+    Route::put('/bpjs/sep', [SimulationController::class, 'sepUpdate']);
+    Route::delete('/bpjs/sep', [SimulationController::class, 'sepCancel']);
+    Route::post('/antrol/antrean', [SimulationController::class, 'antreanCreate']);
+    Route::get('/antrol/antrean', [SimulationController::class, 'antreanRead']);
+    Route::post('/antrol/task', [SimulationController::class, 'task']);
+    Route::post('/antrol/batal', [SimulationController::class, 'antreanCancel']);
+    Route::fallback(fn () => response()->json([
+        'metaData' => ['code' => '404', 'message' => 'Endpoint simulasi tidak ditemukan.'],
+        'response' => null,
+    ], 404));
+});
 
 Route::prefix('v1')->middleware(['throttle:api', 'client.api'])->group(function () {
     Route::get('/', function () {
